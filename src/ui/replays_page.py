@@ -5,7 +5,6 @@ import bisect
 import datetime
 import html
 import os
-import subprocess
 import time
 
 import numpy as np
@@ -15,6 +14,7 @@ from PySide6.QtGui import QFontMetrics, QKeySequence, QShortcut
 from PySide6.QtWidgets import (QFrame, QGridLayout, QHBoxLayout, QSizePolicy, QSlider, QVBoxLayout,
                                QWidget)
 
+import system
 from capture import checkpoints, progress
 from replays.store import own_track
 from ui import charts, sectors, theme, units
@@ -141,7 +141,7 @@ class ReplaysPage(QWidget):
         btns = QHBoxLayout()
         btns.setSpacing(theme.GAP)
         folder_btn = Button("Folder", "folder")
-        folder_btn.setToolTip("Show the replay files in Explorer")
+        folder_btn.setToolTip(f"Show the replay files in {system.FILE_MANAGER}")
         folder_btn.clicked.connect(self.open_folder)
         btns.addWidget(folder_btn, 1)
         self.del_btn = Button("Delete", "trash")
@@ -582,13 +582,13 @@ class ReplaysPage(QWidget):
         return self.player or self.me
 
     def open_folder(self):
-        """Explorer at the replays, with the open one selected."""
+        """The file manager at the replays, with the open one selected."""
         it = self.list.currentItem()
         path = it.data(Qt.UserRole) if it else None
         if path and os.path.exists(path):
-            subprocess.Popen(f'explorer /select,"{os.path.normpath(path)}"')
+            system.show_file(path)
         else:
-            os.startfile(self.store.dir)
+            system.open_folder(self.store.dir)
 
     def delete(self):
         it = self.list.currentItem()

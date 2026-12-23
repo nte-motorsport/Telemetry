@@ -3,7 +3,7 @@ r"""Align a recorded drive with a game map's tiles by hand, and save where the m
 
     python tools/align_map.py <source folder with the tiles> <replay .json.gz> [columns]
 
-Replays are in %APPDATA%\NTE Telemetry\replays; one in the map's world, over many of its roads, is best.
+Replays are in %APPDATA%\NTE Telemetry\replays (Linux: ~/.local/share/NTE Telemetry/replays); one in the map's world, over many of its roads, is best.
 
 Mouse:  left drag - move the map view          wheel - zoom the view
         right drag - move the drive             Ctrl + wheel - scale the drive (about the pointer)
@@ -24,6 +24,10 @@ from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QImage, QPainter, QPainterPath, QPen, QPixmap, QTransform
 from PySide6.QtWidgets import (QApplication, QGraphicsPathItem, QGraphicsPixmapItem, QGraphicsScene, QGraphicsView,
                                QLabel, QMainWindow, QStatusBar)
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
+
+import system  # noqa: E402
 
 TILE = 512
 MID = 128     # px per tile of the middle copy, cached on disk
@@ -61,8 +65,7 @@ class MapView(QGraphicsView):
         self.folder, self.cols, self.status = folder, cols, status
         self.files = tiles_of(folder)
         self.rows = math.ceil(len(self.files) / cols)
-        local = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
-        self.cache = os.path.join(local, "NTE Telemetry", "align_cache", os.path.basename(os.path.normpath(folder)))
+        self.cache = os.path.join(system.cache_dir(), "NTE Telemetry", "align_cache", os.path.basename(os.path.normpath(folder)))
         if not os.path.exists(os.path.join(self.cache, "preview.png")):
             build_cache(self.files, cols, self.cache)
         self.items = OrderedDict()  # (level, index) -> map tile item, the most recently used last

@@ -74,9 +74,11 @@ class LiveSource(QThread):
     BUSY = 300    # packets a second: the game sends up to ~120, so a flow this busy (a video stream) is
                   # something else and not worth decoding while looking for the game
 
-    def __init__(self, ip):
+    def __init__(self, ip, ask=False):
+        """ask: ask for the rights to capture if they lack, where that can be done (raw_socket.RawCapture)."""
         super().__init__()
         self.ip = ip
+        self.ask = ask
         self._stop = False
         self.tracker = Tracker()
         self.opponents = opponents.Opponents()
@@ -302,8 +304,10 @@ class LiveSource(QThread):
 
     def run(self):
         try:
-            cap = RawCapture(self.ip)
+            cap = RawCapture(self.ip, self.ask, lambda: self._stop)
         except PermissionError:
+            if self._stop:  # stopped while the rights were asked for: another capture may have started since
+                return
             self.failed.emit("admin", "Capturing traffic requires administrator rights.")
             return
         except OSError as e:

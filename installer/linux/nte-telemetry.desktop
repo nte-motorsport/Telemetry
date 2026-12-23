@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=NTE Telemetry
+Comment=Car telemetry for Neverness to Everness
+Exec=nte-telemetry
+Icon=nte-telemetry
+Categories=Game;
+StartupWMClass=nte-telemetry

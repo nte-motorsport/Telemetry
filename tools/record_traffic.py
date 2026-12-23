@@ -3,8 +3,8 @@ the game's packets when the app no longer reads them (a game update changed them
 
     python tools/record_traffic.py [<seconds, 600 if left out>] [<out .pcap.gz>]
 
-Run it from a terminal opened as administrator, then race; Ctrl+C stops it early. Without <out> the file goes to
-the app's replays folder, %APPDATA%\\NTE Telemetry\\replays, named capture_<date>_<time>.pcap.gz (not a replay:
+Run it from a terminal opened as administrator (on Linux from any: it asks for the password), then race; Ctrl+C stops it early. Without <out> the file goes to
+the app's replays folder, %APPDATA%\\NTE Telemetry\\replays (Linux: ~/.local/share/NTE Telemetry/replays), named capture_<date>_<time>.pcap.gz (not a replay:
 the Replays page leaves it be). The app may run at the same time.
 """
 import datetime
@@ -24,9 +24,10 @@ def main():
     out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(
         data_dir(), "replays", datetime.datetime.now().strftime("capture_%Y-%m-%d_%H-%M-%S.pcap.gz"))
     try:
-        cap = RawCapture()
+        cap = RawCapture(ask=True)
     except PermissionError:
-        sys.exit("Needs administrator rights: run it from a terminal opened as administrator.")
+        sys.exit("Needs administrator rights" + (": run it from a terminal opened as administrator."
+                                               if sys.platform == "win32" else "."))
     w = PcapWriter(out)
     print(f"Capturing on {cap.ip} for {seconds:.0f} s to {out} (Ctrl+C stops it)")
     end = time.monotonic() + seconds

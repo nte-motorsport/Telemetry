@@ -6,7 +6,7 @@ import numpy as np
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QApplication, QFrame, QGridLayout, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
-import windows
+import system
 from capture.live_source import LiveSource
 from capture.pcap import RawTap
 from capture.raw_socket import default_ip, local_ips
@@ -155,25 +155,32 @@ class LivePage(QWidget):
         self.status.setTextFormat(Qt.RichText)
         h.addWidget(self.status, 1)
         self.recording = False  # an online race is being recorded (it will be on the Replays page once it ends)
-        self.admin_btn = Button("Relaunch as administrator", "shield-lock")
+        self.admin_btn = Button(system.ADMIN_BUTTON, "shield-lock")
         self.admin_btn.set_flag("primary", True)
-        self.admin_btn.clicked.connect(lambda: windows.relaunch_as_admin() and QApplication.quit())
+        self.admin_btn.clicked.connect(self.get_rights)
         self.admin_btn.hide()
         h.addWidget(self.admin_btn)
         return bar
 
     # ----- capture -----
 
-    def start(self, ip=None):
+    def get_rights(self):
+        """The administrator rights the capture lacks."""
+        if system.relaunch_as_admin is None:
+            self.start(ask=True)
+        elif system.relaunch_as_admin():
+            QApplication.quit()
+
+    def start(self, ip=None, ask=False):
         """Capture on ip (a local address), or on the one chosen before; one that no longer exists, or none
-        chosen, means the interface that holds the default route."""
+        chosen, means the interface that holds the default route. ask: ask for the rights to, if they lack."""
         if ip is not None:
             self.ip = ip
         ip = self.ip if self.ip in local_ips() else default_ip()
         self.stop()
         self.error = None
         self.admin_btn.hide()
-        self.source, self.source_desc = LiveSource(ip), ip
+        self.source, self.source_desc = LiveSource(ip, ask), ip
         self.source.sample.connect(self.on_sample)
         self.source.rivals.connect(self.rivals)
         self.source.failed.connect(self.on_failed)

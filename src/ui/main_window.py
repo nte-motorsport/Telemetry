@@ -3,6 +3,7 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QCursor, QGuiApplication, QIcon, QKeySequence, QPixmap, QShortcut
 from PySide6.QtWidgets import QButtonGroup, QFrame, QHBoxLayout, QLabel, QMainWindow, QStackedWidget, QVBoxLayout
 
+import system
 from replays.recorder import RaceRecorder
 from replays.store import ReplayStore
 from ui import theme, units
@@ -122,7 +123,7 @@ class MainWindow(QMainWindow):
 
         self.live.ip = self.prefs.option("network")
         if autostart:
-            self.live.start()
+            self.live.start(ask=system.ASK_ON_START)
 
     def build_navbar(self):
         bar = QFrame()

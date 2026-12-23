@@ -1,6 +1,7 @@
 # Publishes a release when the app's version changes: change VERSION in src/version.py and push to main. The
 # installer of that version is built (build_msi.py) and published as GitHub release v<VERSION>. A version that
 # already has its release (tag v<VERSION>) is left alone, so a push that doesn't raise it publishes nothing.
+# The Linux packages (build_linux.py: .deb and .tar.gz) are added to the release once it is out; if only they failed, rerun the failed job.
 name: Release
 
 on:
@@ -88,4 +89,40 @@ jobs:
           target_commitish: ${{ github.sha }}
           generate_release_notes: true
           files: dist/NTE Telemetry-${{ env.VERSION }}.msi
+          fail_on_unmatched_files: true
+
+  linux-packages:
+    needs: [check-version, build-and-release]
+    runs-on: ubuntu-22.04  # an old one: the app then runs on its glibc and any newer one
+    env:
+      VERSION: ${{ needs.check-version.outputs.version }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install -r requirements.txt
+          sudo apt-get update
+          # what Qt's window system plugins link to, for PyInstaller to find and pack
+          sudo apt-get install -y libegl1 libgl1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 \
+            libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1
+
+      - name: Build the packages
+        run: QT_QPA_PLATFORM=offscreen python build_linux.py "$VERSION"
+
+      - name: Add them to the release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSION }}
+          files: |
+            dist/nte-telemetry_${{ env.VERSION }}_amd64.deb
+            dist/nte-telemetry-${{ env.VERSION }}-linux-x86_64.tar.gz
           fail_on_unmatched_files: true

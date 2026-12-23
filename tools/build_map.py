@@ -14,7 +14,7 @@ The source folder holds the game's tiles (PNG, numbered left to right, top to bo
    "pixel_to_world": [[a, b, c], [d, e, f]],
    "road_min": grey level from which a pixel counts as road (45 if left out)}
 The pack gets the tiles as they are, each half size down to one tile, and the roads mask. Without <out> it goes
-to the app's maps folder, %APPDATA%\\NTE Telemetry\\maps, named after the source folder.
+to the app's maps folder (maps in its data folder, see README.md), named after the source folder.
 """
 import json
 import os
@@ -26,6 +26,10 @@ import zipfile
 import numpy as np
 from PySide6.QtCore import QBuffer, QByteArray, QIODevice, QRect, Qt
 from PySide6.QtGui import QGuiApplication, QImage, QPainter
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
+
+from ui.world_map import maps_dir  # noqa: E402
 
 ROADS_PX = 3.0  # m per pixel the roads mask has at most
 
@@ -56,9 +60,7 @@ def main(src, out=None):
     (a, b, _), (c, d, _) = meta["pixel_to_world"]
     m_per_px = abs(a * d - b * c) ** 0.5
     if out is None:
-        base = os.environ.get("APPDATA") or os.path.expanduser("~")
-        os.makedirs(os.path.join(base, "NTE Telemetry", "maps"), exist_ok=True)
-        out = os.path.join(base, "NTE Telemetry", "maps", os.path.basename(os.path.normpath(src)) + ".ntemap")
+        out = os.path.join(maps_dir(), os.path.basename(os.path.normpath(src)) + ".ntemap")
 
     with tempfile.TemporaryDirectory() as tmp, zipfile.ZipFile(out + ".tmp", "w", zipfile.ZIP_STORED) as z:
         def tile_path(k, r, col):

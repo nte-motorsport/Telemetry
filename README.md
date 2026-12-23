@@ -4,8 +4,11 @@ NTE Motorsport telemetry app for Neverness to Everness: your car's telemetry whi
 race live, and recorded races to watch again.
 
 The data is decoded from the game's own UDP traffic, read passively from the network. The game process is never
-touched, so the Anti-Cheat Expert driver has nothing to see. No Wireshark or Npcap is needed: the app uses a Windows
-raw socket, which requires administrator rights.
+touched, so the Anti-Cheat Expert driver has nothing to see. No Wireshark or Npcap is needed: the app uses a raw
+socket, which requires administrator rights.
+
+It runs on Windows and on Linux, where the game runs under Proton. On Linux the app itself never runs as root: it asks
+for your password (through `pkexec`) only to have the socket opened, once each time it is started.
 
 ## Pages
 
@@ -26,9 +29,12 @@ raw socket, which requires administrator rights.
   - *Account*: your name in the game and account ID. Not set by hand: the game sends them when it connects, and
     the app uses them to tell your car from the others'.
 
-Settings, replays and map packs are kept in `%APPDATA%\NTE Telemetry`.
+Settings, replays and map packs are kept in `%APPDATA%\NTE Telemetry`, on Linux in `~/.local/share/NTE Telemetry` (`$XDG_DATA_HOME`): wherever
+`%APPDATA%` is written below, that is the folder on Linux.
 
 ## Run
+
+Windows:
 
 ```
 python -m venv .venv
@@ -38,7 +44,20 @@ python -m venv .venv
 
 Run it from an administrator terminal, or use the "Relaunch as administrator" button in the app.
 
+Linux (on Debian, Ubuntu and Mint first `sudo apt install python3-venv libxcb-cursor0`):
+
+```
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python src/app.py
+```
+
+Run it as yourself, not with sudo, and press "Allow capture" in the app. The other commands below are the same with
+`.venv/bin/python` and `/` in the paths.
+
 ## Build
+
+Windows:
 
 ```
 .venv\Scripts\python build.py
@@ -56,11 +75,26 @@ Installer (needs the [WiX Toolset](https://wixtoolset.org) v4 or later and its U
 Builds the exe, then `dist\NTE Telemetry-<version>.msi`: installs it to Program Files with Start menu and desktop
 shortcuts. The version is the app's own, `VERSION` in `src/version.py`, unless one is given.
 
+Linux:
+
+```
+.venv/bin/python build_linux.py [version]
+```
+
+Builds the app into `dist/nte-telemetry/` (`build.py` alone does just that), then packs it as:
+
+- `dist/nte-telemetry_<version>_amd64.deb` for Debian, Ubuntu, Mint and the like; install it with
+  `sudo apt install ./dist/nte-telemetry_<version>_amd64.deb`.
+- `dist/nte-telemetry-<version>-linux-x86_64.tar.gz` for other distributions: unpack it and run `nte-telemetry` in it
+  (its `README.txt` says what it needs).
+
+Both need the glibc of the system they were built on, or a newer one. The built app asks for the password as it starts.
+
 ## Release
 
 Change `VERSION` in `src/version.py` (to a higher one: an installer replaces only older versions) and push it to
 `main`. The [Release workflow](.github/workflows/release.yml) then builds the installer on GitHub and publishes it as
-release `v<version>`, with notes made from the commits since the last one. A version that already has its release
+release `v<version>`, with notes made from the commits since the last one, and adds the Linux packages to it. A version that already has its release
 is not built again; to retry a failed build, run the workflow by hand from the Actions tab.
 
 ## Website
@@ -96,6 +130,6 @@ If the app stops reading the game after an update, record the raw traffic of a r
 .venv\Scripts\python tools\record_traffic.py [seconds] [out.pcap.gz]
 ```
 
-Run it from an administrator terminal, then race (Ctrl+C stops it early). Without `out` the file goes to
+Run it from an administrator terminal (on Linux from any: it asks for the password), then race (Ctrl+C stops it early). Without `out` the file goes to
 `%APPDATA%\NTE Telemetry\replays` as `capture_<date>_<time>.pcap.gz`. Like the raw traffic of a race, it holds
 everything the computer's network connection carried meanwhile.

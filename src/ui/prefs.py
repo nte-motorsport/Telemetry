@@ -1,9 +1,11 @@
-"""The app's settings, kept in %APPDATA%\\NTE Telemetry\\settings.json: which charts each page shows and in
-what order, and on/off options."""
+"""The app's settings, kept in settings.json in its data folder: which charts each page shows and in what order, and
+on/off options."""
 import json
 import os
 
 from PySide6.QtCore import QObject, Signal
+
+import system
 
 # option -> default; network "" = the default-route one; raw_traffic: save each race's raw network traffic too;
 # my_name: the player's name in the game, to mark them among a race's entrants ("" = not known), and my_id their
@@ -23,8 +25,8 @@ LAYOUTS = {"multiplayer": dict(side="left", panels=["racers", "timing", "sectors
 
 
 def data_dir():
-    base = os.environ.get("APPDATA") or os.path.expanduser("~")
-    d = os.path.join(base, "NTE Telemetry")
+    """The app's data folder: %APPDATA%\\NTE Telemetry on Windows, ~/.local/share/NTE Telemetry on Linux."""
+    d = os.path.join(system.base_dir(), "NTE Telemetry")
     os.makedirs(d, exist_ok=True)
     return d
 

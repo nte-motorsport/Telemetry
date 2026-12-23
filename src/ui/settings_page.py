@@ -12,6 +12,7 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (QCheckBox, QFileDialog, QFrame, QHBoxLayout, QLabel, QStackedWidget, QVBoxLayout,
                                QWidget)
 
+import system
 from capture.raw_socket import local_ips
 from ui import theme, units, world_map
 from ui.widgets import MAP_NAMES, Button, RowList, Select, label, notice, panel, scroll
@@ -375,8 +376,8 @@ class SettingsPage(QWidget):
         add.setToolTip("Copy a .ntemap file into the maps folder")
         add.clicked.connect(self.install_map)
         folder = Button("Open folder", "folder")
-        folder.setToolTip("Show the maps folder in Explorer")
-        folder.clicked.connect(lambda: os.startfile(world_map.maps_dir()))
+        folder.setToolTip(f"Show the maps folder in {system.FILE_MANAGER}")
+        folder.clicked.connect(lambda: system.open_folder(world_map.maps_dir()))
         again = Button("Rescan", "restore")
         again.setToolTip("Look at the maps folder again, after adding or removing packs by hand")
         again.clicked.connect(self.rescan_maps)

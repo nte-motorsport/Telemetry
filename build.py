@@ -1,6 +1,10 @@
-"""Build dist/NTE Telemetry.exe: one file, asks for admin rights on start (raw-socket capture needs them).
-Run with the project venv:  .venv\\Scripts\\python build.py"""
+"""Build the app for the system this runs on, with the project venv's Python.
+Windows:  .venv\\Scripts\\python build.py   dist/NTE Telemetry.exe: one file, asks for admin rights on start (raw-socket
+          capture needs them)
+Linux:    .venv/bin/python build.py       dist/nte-telemetry/: a folder with the program nte-telemetry. Not one file,
+          as that would be unpacked at each start, and again as root to open the capture's socket"""
 import os
+import sys
 
 import PyInstaller.__main__
 
@@ -17,8 +21,9 @@ EXCLUDE = ["tkinter", "matplotlib", "scipy", "PyQt5", "PyQt6", "PySide2",
 
 PyInstaller.__main__.run([
     os.path.join(SRC, "app.py"),
-    "--name", "NTE Telemetry",
-    "--onefile", "--windowed", "--uac-admin", "--noconfirm", "--clean",
+    *(["--name", "NTE Telemetry", "--onefile", "--uac-admin"] if sys.platform == "win32" else
+      ["--name", "nte-telemetry", "--onedir"]),
+    "--windowed", "--noconfirm", "--clean",
     "--paths", SRC,
     "--icon", os.path.join(SRC, "assets", "app.ico"),
     # next to the modules, where ui/theme.py looks for them

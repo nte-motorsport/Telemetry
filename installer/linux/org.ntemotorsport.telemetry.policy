@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!-- What the password dialog says when the app has its capture socket opened (src/capture/packet_socket.py). Only for
+     that argument: the app itself never runs as root. -->
+<policyconfig>
+  <vendor>NTE Motorsport</vendor>
+  <action id="org.ntemotorsport.telemetry.capture">
+    <description>Read the network traffic</description>
+    <message>NTE Telemetry needs your password to read the game's network traffic</message>
+    <icon_name>nte-telemetry</icon_name>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/nte-telemetry/nte-telemetry</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">--open-capture-socket</annotate>
+  </action>
+</policyconfig>
