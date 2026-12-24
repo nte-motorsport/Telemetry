@@ -9,6 +9,7 @@ be one too low for a player just under a step: the player's own is the one the s
 import os
 import threading
 import urllib.request
+from http.client import HTTPException
 
 from ui.database import TIMEOUT, Names
 from ui.prefs import data_dir
@@ -33,7 +34,6 @@ class Ranks(Names):
 
     def fetch(self):
         super().fetch()
-        got = False
         for r in list(self.names.values()):
             path = self.logo_path(r)
             if not path or os.path.exists(path):
@@ -47,11 +47,9 @@ class Ranks(Names):
                 with open(tmp, "wb") as f:
                     f.write(data)
                 os.replace(tmp, path)
-                got = True
-            except OSError:
+            except (OSError, HTTPException):
                 continue  # offline: next start
-        if got:
-            self.changed.emit()
+            self.changed.emit()  # each as it comes: one slow to load doesn't hold back the others
 
     def logo_path(self, rank):
         """Where rank's logo is kept (whether there yet or not), or None if it has none."""

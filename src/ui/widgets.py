@@ -393,9 +393,11 @@ class DriversPanel(QFrame):
     def set_racers(self, racers):
         """racers: [dict(name, bot, color or None, car: its name, rank: dict(name, logo: its file or None) or None,
         points or None)], in order; [] for placeholders."""
-        if racers == self.shown:
+        from ui import ranks
+        first = ranks.first_logo()  # not there until downloaded, on the app's first start
+        if (racers, first) == self.shown:
             return
-        self.shown = racers
+        self.shown = (racers, first)
         entries = racers + [None] * (self.PLACEHOLDERS - len(racers))  # dashes for those not known yet
         while len(self.rows) < len(entries):
             self.add_row()
@@ -407,8 +409,6 @@ class DriversPanel(QFrame):
             if r and r["rank"] and r["rank"]["logo"]:
                 pix = self.logo(r["rank"]["logo"])
             else:  # a bot's, or a rank not known yet: the first rank's, faded
-                from ui import ranks
-                first = ranks.first_logo()
                 pix = self.logo(first, self.UNKNOWN_OPACITY) if first else None
             if pix is not had:  # (the pixmaps are kept: the same one is the same logo)
                 self.rows[k][3] = pix

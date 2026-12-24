@@ -88,6 +88,7 @@ class MainWindow(QMainWindow):
         # car names from the NTE Motorsport database, fetched anew at each start (ui/vehicles.py)
         vehicles().changed.connect(lambda: self.replays.set_me(self.replays.me))
         vehicles().changed.connect(lambda: self.multiplayer.racers.set_entrants(self.multiplayer.racers.entrants))
+        vehicles().changed.connect(self.multiplayer.show_drivers)
         vehicles().refresh()
         tracks().changed.connect(lambda: self.replays.refresh())  # track names, the same way (ui/tracks.py)
         tracks().refresh()
