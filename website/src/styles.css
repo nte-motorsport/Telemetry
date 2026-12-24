@@ -215,6 +215,13 @@ p {
   margin-bottom: 4px;
 }
 
+/* The files for other systems, in one line. */
+.download-others {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+
 /* ---------- Panels, as the app's ---------- */
 
 .panel {

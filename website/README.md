@@ -3,8 +3,10 @@
 The NTE Telemetry download page: one page in the design of the NTE Motorsport sites
 (Site, Wiki, Rivals) with the app's yellow accent. Vite + React, like them.
 
-The download button points at the `.msi` of the newest GitHub release, looked up in the
-browser through the GitHub API on every visit — a new release shows up without a deploy.
+The download button points at the newest GitHub release's file for the visitor's system
+(`src/system.js`): the `.msi` on Windows, the `.deb` on Linux, and the `.msi` on anything
+else. The other files are linked under it. They are looked up in the browser through the
+GitHub API on every visit — a new release shows up without a deploy.
 If GitHub can't be reached, it links to the latest release's page instead. All outside
 addresses are in `src/links.js`.
 

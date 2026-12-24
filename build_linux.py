@@ -1,8 +1,8 @@
 """Build the Linux packages: builds the app (build.py), then packs it (with what is in installer/linux) as
-dist/nte-telemetry-<version>-linux-<machine>.tar.gz   the app's folder, to unpack and run on any distribution
-dist/nte-telemetry_<version>_<arch>.deb               for Debian, Ubuntu, Mint and the like, with a menu entry and its
-                                                      own text in the password dialog; left out without dpkg-deb
-Run with the project venv:  .venv/bin/python build_linux.py [version]   (as build_msi.py). They run on systems with the
+dist/Release.tar.gz   the app's folder, to unpack and run on any distribution
+dist/Release.deb      for Debian, Ubuntu, Mint and the like, with a menu entry and its own text in the password dialog;
+                      left out without dpkg-deb
+Run with the project venv:  .venv/bin/python build_linux.py [version]   (as build_windows.py). They run on systems with the
 glibc of the one they were built on or a newer one, so releases are built on an old one (.github/workflows/release.yml)."""
 import os
 import platform
@@ -12,7 +12,7 @@ import subprocess
 import sys
 import tarfile
 
-from build_msi import app_version
+from build_windows import app_version
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIST = os.path.join(HERE, "dist")
@@ -49,7 +49,7 @@ def build_tar(version):
         info.mode &= 0o755
         return info
 
-    out = os.path.join(DIST, f"{name}.tar.gz")
+    out = os.path.join(DIST, "Release.tar.gz")
     with tarfile.open(out, "w:gz", compresslevel=6) as t:
         t.add(os.path.join(DIST, NAME), name, filter=plain)
         t.add(readme, f"{name}/README.txt", filter=plain)
@@ -90,7 +90,7 @@ def build_deb(version):
                 " recorded races to watch again, decoded from the game's own network traffic.\n")
     # nothing in it may be writable by others, whatever the umask: a part of it runs as root
     subprocess.run(["chmod", "-R", "u=rwX,go=rX", WORK], check=True)
-    deb = os.path.join(DIST, f"{NAME}_{version}_{arch}.deb")
+    deb = os.path.join(DIST, "Release.deb")
     subprocess.run(["dpkg-deb", "--root-owner-group", "-Zxz", "--build", WORK, deb], check=True)
     print("built", deb)
 

@@ -1,6 +1,6 @@
-"""Build dist/NTE Telemetry-<version>.msi: builds the exe (build.py), then packs it with WiX (installer/Package.wxs).
+"""Build the Windows installer, dist/Release.msi: builds the exe (build.py), then packs it with WiX (installer/Package.wxs).
 Needs the WiX Toolset (v4 or later, `wix` on PATH) with the UI extension:  wix extension add -g WixToolset.UI.wixext
-Run with the project venv:  .venv\\Scripts\\python build_msi.py [version]   (version: 1.2.3, default the app's
+Run with the project venv:  .venv\\Scripts\\python build_windows.py [version]   (version: 1.2.3, default the app's
 own, src/version.py; a newer version installed over an older one replaces it). On GitHub, .github/workflows/release.yml
 runs it whenever src/version.py gets a version not released yet."""
 import os
@@ -81,7 +81,7 @@ def main():
     rtf = os.path.join(WORK, "License.rtf")
     license_rtf(os.path.join(HERE, "LICENSE"), rtf)
     art = ui_bitmaps(WORK)
-    msi = os.path.join(DIST, f"NTE Telemetry-{version}.msi")
+    msi = os.path.join(DIST, "Release.msi")
     subprocess.run([
         "wix", "build", os.path.join(HERE, "installer", "Package.wxs"),
         "-arch", "x64",

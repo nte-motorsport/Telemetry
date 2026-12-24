@@ -69,10 +69,10 @@ Installer (needs the [WiX Toolset](https://wixtoolset.org) v4 or later and its U
 `wix extension add -g WixToolset.UI.wixext`):
 
 ```
-.venv\Scripts\python build_msi.py [version]
+.venv\Scripts\python build_windows.py [version]
 ```
 
-Builds the exe, then `dist\NTE Telemetry-<version>.msi`: installs it to Program Files with Start menu and desktop
+Builds the exe, then `dist\Release.msi`: installs it to Program Files with Start menu and desktop
 shortcuts. The version is the app's own, `VERSION` in `src/version.py`, unless one is given.
 
 Linux:
@@ -83,9 +83,8 @@ Linux:
 
 Builds the app into `dist/nte-telemetry/` (`build.py` alone does just that), then packs it as:
 
-- `dist/nte-telemetry_<version>_amd64.deb` for Debian, Ubuntu, Mint and the like; install it with
-  `sudo apt install ./dist/nte-telemetry_<version>_amd64.deb`.
-- `dist/nte-telemetry-<version>-linux-x86_64.tar.gz` for other distributions: unpack it and run `nte-telemetry` in it
+- `dist/Release.deb` for Debian, Ubuntu, Mint and the like; install it with `sudo apt install ./dist/Release.deb`.
+- `dist/Release.tar.gz` for other distributions: unpack it and run `nte-telemetry` in it
   (its `README.txt` says what it needs).
 
 Both need the glibc of the system they were built on, or a newer one. The built app asks for the password as it starts.
@@ -93,14 +92,16 @@ Both need the glibc of the system they were built on, or a newer one. The built 
 ## Release
 
 Change `VERSION` in `src/version.py` (to a higher one: an installer replaces only older versions) and push it to
-`main`. The [Release workflow](.github/workflows/release.yml) then builds the installer on GitHub and publishes it as
-release `v<version>`, with notes made from the commits since the last one, and adds the Linux packages to it. A version that already has its release
-is not built again; to retry a failed build, run the workflow by hand from the Actions tab.
+`main`. The [Release workflow](.github/workflows/release.yml) then builds the Windows installer and
+the Linux packages on GitHub and, once all are built, publishes them as release `v<version>` (`Release.msi`,
+`Release.deb` and `Release.tar.gz`), with notes made from the commits since the last one. A version that already has its
+release is not built again; to retry a failed build, run the workflow by hand from the Actions tab.
 
 ## Website
 
 The download page is in [`website/`](website/README.md): Vite + React on Firebase Hosting, like the other
-NTE Motorsport sites. Its download button always points at the newest release's installer.
+NTE Motorsport sites. Its download button always points at the newest release's file for the visitor's
+system.
 
 ## Maps
 

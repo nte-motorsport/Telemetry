@@ -1,7 +1,8 @@
 import { IconChartLine, IconDownload, IconHistory, IconUsers } from '@tabler/icons-react';
 import { LINKS } from './links.js';
 import RaceSim from './RaceSim.jsx';
-import { formatDate, formatSize, useLatestRelease } from './useLatestRelease.js';
+import { detectSystem } from './system.js';
+import { useLatestRelease } from './useLatestRelease.js';
 
 // The app's pages (see the Telemetry README), each as a card.
 const FEATURES = [
@@ -26,15 +27,33 @@ const FEATURES = [
   },
 ];
 
+// What there is to download. The first one for the visitor's system is the button, the others are links under it.
+const DOWNLOADS = [
+  { system: 'windows', extension: '.msi', label: 'Windows' },
+  { system: 'linux', extension: '.deb', label: 'Linux (.deb)' },
+  { system: 'linux', extension: '.tar.gz', label: 'Linux (.tar.gz)' },
+];
+const MAIN_DOWNLOAD = DOWNLOADS.find(({ system }) => system === detectSystem());
+const OTHER_DOWNLOADS = DOWNLOADS.filter((download) => download !== MAIN_DOWNLOAD);
+
 function DownloadPanel() {
   const release = useLatestRelease();
+  const address = ({ extension }) => release?.files[extension]?.url ?? LINKS.latestRelease;
 
   return (
     <section className="download" aria-label="Download">
-      <a className="btn btn-primary" href={release ? release.url : LINKS.latestRelease}>
+      <a className="btn btn-primary" href={address(MAIN_DOWNLOAD)}>
         <IconDownload className="icon" size={24} stroke={2} aria-hidden="true" />
-        <span className="btn-label">Download for Windows</span>
+        <span className="btn-label">Download for {MAIN_DOWNLOAD.label}</span>
       </a>
+      <p className="muted-text download-others">
+        Also for
+        {OTHER_DOWNLOADS.map((download) => (
+          <a key={download.extension} className="text-link" href={address(download)}>
+            {download.label}
+          </a>
+        ))}
+      </p>
       <p className="muted-text download-meta">
         The program never interferes with the game process or its memory. It simply monitors network traffic from the sidelines.
       </p>

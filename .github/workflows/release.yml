@@ -1,7 +1,8 @@
 # Publishes a release when the app's version changes: change VERSION in src/version.py and push to main. The
-# installer of that version is built (build_msi.py) and published as GitHub release v<VERSION>. A version that
-# already has its release (tag v<VERSION>) is left alone, so a push that doesn't raise it publishes nothing.
-# The Linux packages (build_linux.py: .deb and .tar.gz) are added to the release once it is out; if only they failed, rerun the failed job.
+# Windows installer (build_windows.py: Release.msi) and the Linux packages (build_linux.py: Release.deb and
+# Release.tar.gz) of that version are built side by side and, once both are done, published as GitHub release
+# v<VERSION>. If one of them fails, nothing is published: rerun the failed job. A version that already has its release
+# (tag v<VERSION>) is left alone, so a push that doesn't raise it publishes nothing.
 name: Release
 
 on:
@@ -13,7 +14,7 @@ on:
   workflow_dispatch:  # by hand, from the Actions tab: e.g. again after a failed build
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release
@@ -48,7 +49,7 @@ jobs:
             echo "release=true" >> "$GITHUB_OUTPUT"
           fi
 
-  build-and-release:
+  build-windows:
     needs: check-version
     if: needs.check-version.outputs.release == 'true'
     runs-on: windows-latest
@@ -79,20 +80,19 @@ jobs:
           wix extension add -g WixToolset.UI.wixext/7.0.0
 
       - name: Build the installer
-        run: python build_msi.py $env:VERSION
+        run: python build_windows.py $env:VERSION
 
-      - name: Create GitHub release
-        uses: softprops/action-gh-release@v2
+      - name: Keep it for the release
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: v${{ env.VERSION }}
-          name: NTE Telemetry v${{ env.VERSION }}
-          target_commitish: ${{ github.sha }}
-          generate_release_notes: true
-          files: dist/NTE Telemetry-${{ env.VERSION }}.msi
-          fail_on_unmatched_files: true
+          name: windows
+          path: dist/Release.msi
+          if-no-files-found: error
+          overwrite: true
 
-  linux-packages:
-    needs: [check-version, build-and-release]
+  build-linux:
+    needs: check-version
+    if: needs.check-version.outputs.release == 'true'
     runs-on: ubuntu-22.04  # an old one: the app then runs on its glibc and any newer one
     env:
       VERSION: ${{ needs.check-version.outputs.version }}
@@ -118,11 +118,40 @@ jobs:
       - name: Build the packages
         run: QT_QPA_PLATFORM=offscreen python build_linux.py "$VERSION"
 
-      - name: Add them to the release
+      - name: Keep them for the release
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: |
+            dist/Release.deb
+            dist/Release.tar.gz
+          if-no-files-found: error
+          overwrite: true
+
+  release:
+    needs: [check-version, build-windows, build-linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.check-version.outputs.version }}
+
+    steps:
+      - name: Get the built files
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.VERSION }}
+          name: NTE Telemetry v${{ env.VERSION }}
+          target_commitish: ${{ github.sha }}
+          generate_release_notes: true
           files: |
-            dist/nte-telemetry_${{ env.VERSION }}_amd64.deb
-            dist/nte-telemetry-${{ env.VERSION }}-linux-x86_64.tar.gz
+            dist/Release.msi
+            dist/Release.deb
+            dist/Release.tar.gz
           fail_on_unmatched_files: true
