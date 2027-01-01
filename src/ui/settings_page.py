@@ -324,14 +324,30 @@ class SettingsPage(QWidget):
         rows = group(v, "Capture")
         ips = local_ips()  # the default-route one first
         saved = self.prefs.option("network")
-        items = [(ip, ip if ip in ips else f"{ip} (not connected)") for ip in ips + ([saved] if saved and saved not in ips else [])]
+        self.ips = ips
+        items = [(ip, self.network_name(i, ip)) for i, ip in
+                 enumerate(ips + ([saved] if saved and saved not in ips else []))]
         self.network = select(items, saved or (ips[0] if ips else None),
                               lambda ip: self.prefs.set_option("network", ip))
         setting(rows, "Network interface", "The one that carries the game's traffic. The one with the internet "
                                            "connection is first, and it is the right one unless a VPN or a second "
                                            "network card is in use.", self.network)
+        self.hide_ip = switch(self.prefs.option("hide_ip"), self.set_hide_ip)
+        setting(rows, "Hide IP addresses", "No IP address is shown anywhere in the app, for streams and screenshots: "
+                                           "the status bar leaves it out, and the list above numbers the "
+                                           "interfaces instead.", self.hide_ip)
         v.addStretch()
         return body
+
+    def network_name(self, i, ip):
+        """The i-th interface as the list names it: by its address, or by its number if addresses are hidden."""
+        name = f"Interface {i + 1}" if self.prefs.option("hide_ip") else ip
+        return name if ip in self.ips else f"{name} (not connected)"
+
+    def set_hide_ip(self, on):
+        self.prefs.set_option("hide_ip", on)
+        for i in range(self.network.count()):
+            self.network.setItemText(i, self.network_name(i, self.network.itemData(i)))
 
     # ----- Recording -----
 

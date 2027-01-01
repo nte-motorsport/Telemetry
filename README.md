@@ -22,7 +22,8 @@ for your password (through `pkexec`) only to have the socket opened, once each t
   - *Display*: which Live charts are shown and in what order; on Multiplayer and Replays, which side the panels'
     column is on, which panels are shown and in what order, and the order of the map and speed charts; the unit of
     speed (km/h, m/s, mph, knots, Mach); how racers are named on the map, and their trails.
-  - *Network*: the network interface the game's traffic is read from.
+  - *Network*: the network interface the game's traffic is read from, and hiding IP addresses everywhere in the
+    app (for streams and screenshots).
   - *Recording*: recording online races, and optionally each race's raw network traffic (a `.pcap.gz` that
     Wireshark opens; it holds everything the computer sent and received during the race, so don't share it).
   - *Plugins*: map packs (see [Maps](#maps)).

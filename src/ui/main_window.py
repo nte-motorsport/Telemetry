@@ -123,6 +123,7 @@ class MainWindow(QMainWindow):
         self.was_maximized = False
 
         self.live.ip = self.prefs.option("network")
+        self.live.set_hide_ip(self.prefs.option("hide_ip"))
         if autostart:
             self.live.start(ask=system.ASK_ON_START)
 
@@ -190,6 +191,7 @@ class MainWindow(QMainWindow):
             self.multiplayer.set_map_names(self.prefs.option("map_names"))
             self.multiplayer.set_trails(self.prefs.option("map_trails"))
             self.set_layouts()
+            self.live.set_hide_ip(self.prefs.option("hide_ip"))
             if self.prefs.option("network") != self.live.ip:
                 self.live.start(self.prefs.option("network"))
         else:

@@ -92,6 +92,7 @@ class LivePage(QWidget):
         self.source = None
         self.source_desc = ""
         self.ip = ""  # the network chosen in Settings
+        self.hide_ip = False  # the status bar leaves the IP address out
         self.error = None
         self.last_msg = -1e9
         self.in_car = False
@@ -285,6 +286,10 @@ class LivePage(QWidget):
         self.tiles["odo"].set_unit(units.distance_unit())
         self.dirty = True
 
+    def set_hide_ip(self, on):
+        self.hide_ip = on
+        self.tick()
+
     def set_recording(self, on):
         self.recording = on
         self.tick()
@@ -306,18 +311,22 @@ class LivePage(QWidget):
         now = time.monotonic()
         ok = now - self.last_msg < 3
         color = (theme.ACCENT if not self.in_car else "#3ad164") if ok else theme.DANGER
-        where = self.source_desc + (f", {self.level.rsplit('/', 1)[-1]}" if self.level else "")
+        ip = "" if self.hide_ip else self.source_desc
+        where = ", ".join(s for s in (ip, self.level.rsplit("/", 1)[-1]) if s)
+        where = f" ({where})" if where else ""
         if self.recording:  # in place of the rest, the dot blinking red: on half a second, off half a second
             color = theme.DANGER if int(now * 2) % 2 == 0 else "transparent"
-            text = f"Recording race ({where})"
+            text = f"Recording race{where}"
         elif ok and not self.in_car:
-            text = f"On foot: paused until you get in a car ({where})"
+            text = f"On foot: paused until you get in a car{where}"
         elif ok:
-            text = f"In a car, receiving data ({where})"
+            text = f"In a car, receiving data{where}"
         elif self.error:
             text = self.error
+            if self.hide_ip and self.source_desc:
+                text = text.replace(self.source_desc, "the chosen network interface")
         else:
-            text = f"No data: not in a car or no game traffic ({self.source_desc})"
+            text = "No data: not in a car or no game traffic" + (f" ({ip})" if ip else "")
         self.dot.setStyleSheet(f"background:{color}; border-radius:5px;")
         self.status.setText(html.escape(text))
         self.dirty = True  # the charts' time axis moves even without new data
